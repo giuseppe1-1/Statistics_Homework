@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correlation and regression - Giuseppe Signorelli (2327983)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sheet">
+<header>
+  <h1>Homework &ndash; Correlation and regression</h1>
+  <p class="student">Giuseppe Signorelli &middot; Matricola 2327983</p>
+  <p class="sub">The concept of correlation and its relationship with regression; the least-squares problem solved for a and b; both regression lines of any two-variable dataset, and the check that r is the geometric mean of the two regression coefficients; and the proof that independence implies uncorrelation.</p>
+  <nav class="toc"><a href="#data">1 Data</a><a href="#corr">2 Correlation</a><a href="#reg">3 Regression: a and b</a><a href="#two">4 Two lines, r</a><a href="#indep">5 Independence &rArr; uncorrelation</a><a href="#caveats">6 Caveats</a><a href="#code">7 Code</a></nav>
+  <a class="dl" href="correlation-site.zip" download>&#11015; Download all files (.zip)</a>
+</header>
+
+<section class="card" id="data">
+  <h2><span class="num">1</span><span>The dataset (x<sub>i</sub>, y<sub>i</sub>)</span></h2>
+  <p>Choose a dataset: everything below (statistics, lines, verification) is recomputed from the raw pairs. Real data, a simulation of a bivariate normal with chosen &rho;, or your own numbers.</p>
+  <div class="params">
+    <div class="wide"><label for="ds">Dataset</label><select id="ds" onchange="dsChanged()"></select></div>
+  </div>
+  <div class="params hidden" id="simBox">
+    <div><label for="simN">Sample size n</label><input type="number" id="simN" value="60" min="3" max="5000" onchange="update()"></div>
+    <div><label for="simR">True correlation &rho;</label><input type="number" id="simR" value="0.7" min="-0.99" max="0.99" step="0.05" onchange="update()"></div>
+    <div><label for="simSeed">Seed</label><input type="number" id="simSeed" value="2327983" onchange="update()"></div>
+  </div>
+  <div class="hidden" id="custBox">
+    <label for="custTxt">Your data: one pair &ldquo;x, y&rdquo; per line (separators: comma, semicolon, tab or space)</label>
+    <textarea id="custTxt" class="short" style="height:130px" spellcheck="false">1, 2.1
+2, 3.9
+3, 6.2
+4, 7.8
+5, 10.1
+6, 11.7</textarea>
+    <button onclick="update()">Analyse my data</button>
+  </div>
+  <div class="box" id="dsDesc"></div>
+  <div class="msg" id="dsMsg"></div>
+  <div class="tblwrap" style="max-height:260px;overflow:auto"><table class="res" id="rawTab"></table></div>
+</section>
+
+<section class="card" id="corr">
+  <h2><span class="num">2</span><span>Covariance and correlation</span></h2>
+  <p>Two variables <b>co-vary</b> when above-average values of one tend to go with above-average (or below-average) values of the other. The covariance measures this; the correlation coefficient makes it scale-free.</p>
+  <div class="result"><span class="eq">Cov(X, Y) = E[(X &minus; &mu;<sub>X</sub>)(Y &minus; &mu;<sub>Y</sub>)] = E[XY] &minus; E[X]E[Y], &nbsp;&nbsp; &rho; = Cov(X, Y) / (&sigma;<sub>X</sub>&sigma;<sub>Y</sub>)</span><span class="sub">Sample version: r = S<sub>xy</sub> / &radic;(S<sub>xx</sub>S<sub>yy</sub>), with S<sub>xy</sub> = &sum;(x<sub>i</sub> &minus; x&#772;)(y<sub>i</sub> &minus; y&#772;).</span></div>
+  <ul class="plain">
+    <li><b>Properties.</b> &minus;1 &le; r &le; 1 (Cauchy&ndash;Schwarz); |r| = 1 iff the points lie exactly on a line (positive slope for r = 1, negative for r = &minus;1); r does not change under y &rarr; c + dy, x &rarr; e + fx with d, f of the same sign (it changes sign if they differ); r(X, Y) = r(Y, X).</li>
+    <li><b>Meaning.</b> r measures the strength of the <i>linear</i> relationship only. r = 0 (<i>uncorrelated</i>) does not mean independent (Section 5), and a large r is not causation (Section 6).</li>
+    <li><b>Link with regression.</b> r is the slope of the regression line when both variables are standardised, and r&sup2; is the fraction of the variance of Y explained by the linear regression on X (Section 3).</li>
+  </ul>
+  <div class="kpis" id="corKpis"></div>
+  <div class="figs2"><figure><svg id="svgScat"></svg><figcaption>Scatter plot; the dashed lines through the centroid (x&#772;, y&#772;) split the plane in four quadrants: points in the two &ldquo;positive&rdquo; quadrants (upper right, lower left) contribute positively to S<sub>xy</sub>, the others negatively.</figcaption></figure><div><div class="tblwrap"><table class="res" id="corTab"></table></div><p class="note" id="corNote"></p></div></div>
+</section>
+
+<section class="card" id="reg">
+  <h2><span class="num">3</span><span>Regression: solving for a and b</span></h2>
+  <p>Regression models the <i>conditional mean</i> of Y given X by a line &ycirc; = a + bx. The least-squares problem: choose a and b that minimise the sum of the squared vertical errors.</p>
+  <div class="result"><span class="eq">min<sub>a,b</sub> Q(a, b) = &sum;<sub>i</sub> (y<sub>i</sub> &minus; a &minus; b x<sub>i</sub>)&sup2;</span><span class="sub">Q is a convex quadratic function of (a, b): any stationary point is the global minimum.</span></div>
+  <div class="deriv">
+    <span class="eq">&part;Q/&part;a = &minus;2 &sum;(y<sub>i</sub> &minus; a &minus; b x<sub>i</sub>) = 0 &nbsp;&rArr;&nbsp; a = y&#772; &minus; b x&#772;</span><span class="why">the line passes through the centroid (x&#772;, y&#772;)</span>
+    <span class="eq">&part;Q/&part;b = &minus;2 &sum;x<sub>i</sub>(y<sub>i</sub> &minus; a &minus; b x<sub>i</sub>) = 0 &nbsp;&rArr;&nbsp; &sum;x<sub>i</sub>y<sub>i</sub> = a &sum;x<sub>i</sub> + b &sum;x<sub>i</sub>&sup2;</span><span class="why">the two equations together are the <b>normal equations</b></span>
+    <span class="eq">substituting a: &nbsp; b = &sum;(x<sub>i</sub> &minus; x&#772;)(y<sub>i</sub> &minus; y&#772;) / &sum;(x<sub>i</sub> &minus; x&#772;)&sup2; = S<sub>xy</sub> / S<sub>xx</sub> = r &middot; s<sub>y</sub>/s<sub>x</sub></span><span class="why">requires S<sub>xx</sub> &gt; 0, i.e. the x<sub>i</sub> are not all equal</span>
+    <span class="eq">Hessian = 2 [[n, &sum;x<sub>i</sub>], [&sum;x<sub>i</sub>, &sum;x<sub>i</sub>&sup2;]], det = 4 n S<sub>xx</sub> &gt; 0, n &gt; 0</span><span class="why">positive definite: the stationary point is the unique minimum</span>
+    <span class="eq">SSE = S<sub>yy</sub> &minus; S<sub>xy</sub>&sup2;/S<sub>xx</sub> = S<sub>yy</sub>(1 &minus; r&sup2;), &nbsp; SSR = r&sup2; S<sub>yy</sub></span><span class="why">so R&sup2; = r&sup2; = explained variance / total variance</span>
+  </div>
+  <div class="kpis" id="regKpis"></div>
+  <div class="figs2"><figure><svg id="svgReg"></svg><figcaption>Data with the least-squares line &ycirc; = a + bx; the vertical segments are the residuals e<sub>i</sub> whose squares are minimised.</figcaption></figure><figure><svg id="svgRes"></svg><figcaption>Residuals e<sub>i</sub> against fitted values: they sum to zero and are uncorrelated with x by construction; any visible pattern signals a non-linear relation.</figcaption></figure></div>
+  <div class="tblwrap"><table class="res" id="regTab"></table></div>
+  <p class="note" id="regNote"></p>
+</section>
+
+<section class="card" id="two">
+  <h2><span class="num">4</span><span>Two regression lines, and r as their geometric mean</span></h2>
+  <p>Regression is not symmetric. Regressing Y on X minimises <i>vertical</i> errors; regressing X on Y minimises <i>horizontal</i> errors. Two lines, two coefficients:</p>
+  <div class="result"><span class="eq">y on x: &nbsp; b = S<sub>xy</sub>/S<sub>xx</sub> &nbsp;&nbsp;&nbsp;&nbsp; x on y: &nbsp; b&prime; = S<sub>xy</sub>/S<sub>yy</sub></span><span class="sub">Both lines pass through (x&#772;, y&#772;). To compare them in the same (x, y) plane the second is rewritten y = (x &minus; a&prime;)/b&prime;, with slope 1/b&prime;.</span></div>
+  <div class="deriv">
+    <span class="eq">b &middot; b&prime; = (S<sub>xy</sub>/S<sub>xx</sub>)(S<sub>xy</sub>/S<sub>yy</sub>) = S<sub>xy</sub>&sup2; / (S<sub>xx</sub>S<sub>yy</sub>) = r&sup2;</span><span class="why">direct computation, valid whenever S<sub>xx</sub>, S<sub>yy</sub> &gt; 0</span>
+    <span class="eq">r = &plusmn; &radic;(b &middot; b&prime;), &nbsp; sign(r) = sign(b) = sign(b&prime;)</span><span class="why">b and b&prime; both have the sign of S<sub>xy</sub> (S<sub>xx</sub>, S<sub>yy</sub> &gt; 0), so r is the <b>geometric mean</b> of b and b&prime;, taken with their common sign</span>
+    <span class="eq">b = r s<sub>y</sub>/s<sub>x</sub>, &nbsp; b&prime; = r s<sub>x</sub>/s<sub>y</sub> &nbsp; &rArr; &nbsp; slope of line 2 in the plane = s<sub>y</sub>/(r s<sub>x</sub>) = b / r&sup2;</span><span class="why">since |r| &le; 1, the line of x on y is <b>steeper</b>; the lines coincide only if |r| = 1, and become one horizontal and one vertical (perpendicular, parallel to the axes) when r = 0</span>
+  </div>
+  <div class="kpis" id="twoKpis"></div>
+  <div class="figs2"><figure><svg id="svgTwo"></svg><figcaption>Blue: y on x (minimises vertical errors). Orange: x on y (minimises horizontal errors). They cross at the centroid; the narrower the angle between them, the larger |r|.</figcaption></figure><div><div class="tblwrap"><table class="res" id="twoTab"></table></div><p class="note" id="twoNote"></p></div></div>
+  <div class="callout"><b>Regression towards the mean.</b> Since b = r s<sub>y</sub>/s<sub>x</sub>, in standardised units the prediction is z&#770;<sub>y</sub> = r z<sub>x</sub> with |r| &lt; 1: an observation x which is 2 standard deviations above the mean is predicted to be only 2|r| above in y. This is what Galton observed with the heights of parents and children, and it is why the two lines differ: each variable is predicted &ldquo;closer to its own mean&rdquo; than the other one.</div>
+</section>
+
+<section class="card" id="indep">
+  <h2><span class="num">5</span><span>Independence implies uncorrelation (and not conversely)</span></h2>
+  <div class="result"><span class="eq">X, Y independent &nbsp;&rArr;&nbsp; Cov(X, Y) = 0 &nbsp;&rArr;&nbsp; &rho; = 0</span><span class="sub">Assume X and Y have finite variances (so that the covariance exists).</span></div>
+  <h3>Proof</h3>
+  <div class="deriv">
+    <span class="eq">Cov(X, Y) = E[XY] &minus; E[X]E[Y]</span><span class="why">expand (X &minus; &mu;<sub>X</sub>)(Y &minus; &mu;<sub>Y</sub>) and use linearity of E</span>
+    <span class="eq">discrete: &nbsp; E[XY] = &sum;<sub>x</sub>&sum;<sub>y</sub> xy P(X = x, Y = y) = &sum;<sub>x</sub>&sum;<sub>y</sub> xy P(X = x) P(Y = y)</span><span class="why">independence: the joint law factorises, P(X = x, Y = y) = P(X = x)P(Y = y)</span>
+    <span class="eq">= (&sum;<sub>x</sub> x P(X = x)) (&sum;<sub>y</sub> y P(Y = y)) = E[X] E[Y]</span><span class="why">the double sum of a product of a function of x and a function of y splits into the product of the two sums (absolutely convergent since E|X|, E|Y| &lt; &infin;)</span>
+    <span class="eq">continuous: &nbsp; E[XY] = &int;&int; xy f<sub>X</sub>(x) f<sub>Y</sub>(y) dx dy = (&int; x f<sub>X</sub>) (&int; y f<sub>Y</sub>) = E[X]E[Y]</span><span class="why">Fubini&rsquo;s theorem, the joint density factorises</span>
+    <span class="eq">hence Cov(X, Y) = E[X]E[Y] &minus; E[X]E[Y] = 0, &nbsp; &rho; = 0 &nbsp; &#8718;</span><span class="why">if &sigma;<sub>X</sub>, &sigma;<sub>Y</sub> &gt; 0 the correlation is defined and equals 0</span>
+  </div>
+  <p>In regression terms: if X and Y are independent, E[Y | X] = E[Y] does not depend on x, so the regression line has slope b = 0 (and so does the line of x on y): X is useless as a linear predictor of Y.</p>
+  <h3>The converse is false: uncorrelated &nbsp;&#8655;&nbsp; independent</h3>
+  <p>Take X uniform on {&minus;1, 0, 1} and Y = X&sup2;. Y is a function of X, hence completely dependent: P(Y = 0 | X = 0) = 1 while P(Y = 0) = 1/3. But E[X] = 0, E[XY] = E[X&sup3;] = (&minus;1 + 0 + 1)/3 = 0, so Cov(X, Y) = 0 &minus; 0 &middot; E[Y] = 0. The same happens for any X symmetric around 0 with Y = X&sup2;, since E[X&sup3;] = 0. Uncorrelation only rules out a <i>linear</i> relation. (A notable exception: if (X, Y) is jointly normal, uncorrelated &hArr; independent.)</p>
+  <h3>Experiment</h3>
+  <div class="params">
+    <div><label for="iM">Model</label><select id="iM" onchange="runIndep()"><option value="ind">X, Y independent uniform(&minus;1, 1)</option><option value="sq">Y = X&sup2; + small noise (dependent)</option><option value="circ">(X, Y) on a circle (dependent)</option><option value="lin">Y = X + noise (linear)</option></select></div>
+    <div><label for="iN">Sample size n</label><input type="number" id="iN" value="200" min="10" max="5000" onchange="runIndep()"></div>
+    <div><label for="iR">Replications</label><input type="number" id="iR" value="2000" min="100" max="20000" step="100" onchange="runIndep()"></div>
+    <div><button onclick="iSeed++;runIndep()">New sample</button></div>
+  </div>
+  <div class="figs2"><figure><svg id="svgInd"></svg><figcaption>One simulated sample, with its regression line. Under independence the line is flat (b &asymp; 0); for Y = X&sup2; and for the circle r &asymp; 0 although Y is determined by X.</figcaption></figure><div class="findings" id="indFinds" style="margin-top:0"></div></div>
+</section>
+
+<section class="card" id="caveats">
+  <h2><span class="num">6</span><span>Caveats: what r and the regression do not tell</span></h2>
+  <ul class="plain">
+    <li><b>Same r, different pictures.</b> Anscombe&rsquo;s four datasets (select them in Section 1) have the same means, variances, r = 0.816 and the same line y = 3 + 0.5x, but one is a curve, one has an outlier, and one is determined by a single leverage point. Always plot the data.</li>
+    <li><b>Outliers and leverage</b> can create or destroy a correlation; <b>restricting the range</b> of x lowers |r|.</li>
+    <li><b>Correlation &ne; causation.</b> A common cause, reverse causation or chance can produce r &ne; 0. The regression of Y on X describes how the mean of Y varies with x, not what happens if x is changed.</li>
+    <li><b>Extrapolation.</b> The fitted line is reliable only inside the range of the observed x.</li>
+    <li><b>Inference.</b> Under normal errors the statistic t = r&radic;(n&minus;2)/&radic;(1&minus;r&sup2;) has a Student t distribution with n &minus; 2 degrees of freedom when &rho; = 0: this gives the p-values reported above.</li>
+  </ul>
+  <div class="callout"><b>In one sentence.</b> Correlation is the symmetric, unit-free measure of linear association; regression is the asymmetric, unit-ful prediction rule built on it. They are tied by b = r s<sub>y</sub>/s<sub>x</sub> and b&middot;b&prime; = r&sup2;; independence forces r = 0 but r = 0 only forbids a linear dependence.</div>
+</section>
+
+<section class="card" id="code">
+  <h2><span class="num">7</span><span>The same computation in code</span></h2>
+  <p>Pure Python, no libraries (<code>correlation.py</code> also accepts a CSV file: <code>python3 correlation.py data.csv</code>); the browser version is in <code>js/app.js</code>.</p>
+  <pre class="code" id="pyCode"><button class="copy ghost" onclick="copyCode('pyCode', this)">Copy</button>from math import sqrt
+
+def regression(xs, ys):
+    n = len(xs)
+    mx, my = sum(xs) / n, sum(ys) / n
+    sxx = sum((x - mx) ** 2 for x in xs)
+    syy = sum((y - my) ** 2 for y in ys)
+    sxy = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+    b, a = sxy / sxx, my - sxy / sxx * mx          # y on x
+    b2, a2 = sxy / syy, mx - sxy / syy * my        # x on y
+    r = sxy / sqrt(sxx * syy)
+    return dict(a=a, b=b, a2=a2, b2=b2, r=r,
+                geo=(1 if b > 0 else -1) * sqrt(b * b2))   # = r
+
+xs = [10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5]               # Anscombe I
+ys = [8.04, 6.95, 7.58, 8.81, 8.33, 9.96, 7.24, 4.26, 10.84, 4.82, 5.68]
+print(regression(xs, ys))   # a=3.0001, b=0.5001, r=0.8164 = geo</pre>
+</section>
+<footer class="foot">Giuseppe Signorelli &middot; Matricola 2327983</footer>
+</div>
+<script src="js/charts.js"></script>
+<script src="js/prob.js"></script>
+<script src="js/app.js"></script>
+<script>
+(function(){const a=document.querySelector("a.dl");if(!a)return;a.addEventListener("click",async ev=>{if(!/^https?:$/.test(location.protocol))return;ev.preventDefault();try{const r=await fetch(a.href,{method:"HEAD"});if(!r.ok)throw 0;const t=document.createElement("a");t.href=a.href;t.download="correlation-site.zip";document.body.appendChild(t);t.click();t.remove();}catch(e){alert("correlation-site.zip was not found next to the pages. Upload the zip to the same folder of the repository to enable this button.");}});})();
+</script>
+</body>
+</html>
