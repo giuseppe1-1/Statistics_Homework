@@ -13,7 +13,7 @@
   <p class="student">Giuseppe Signorelli &middot; Matricola 2327983</p>
   <p class="sub">The concept of correlation and its relationship with regression; the least-squares problem solved for a and b; both regression lines of any two-variable dataset, and the check that r is the geometric mean of the two regression coefficients; and the proof that independence implies uncorrelation.</p>
   <nav class="toc"><a href="#data">1 Data</a><a href="#corr">2 Correlation</a><a href="#reg">3 Regression: a and b</a><a href="#two">4 Two lines, r</a><a href="#indep">5 Independence &rArr; uncorrelation</a><a href="#caveats">6 Caveats</a><a href="#code">7 Code</a></nav>
-  <a class="dl" href="correlation-site.zip" download>&#11015; Download all files (.zip)</a>
+  <a class="dl" href="Homework8.zip" download>&#11015; Download all files (.zip)</a>
 </header>
 
 <section class="card" id="data">
@@ -149,7 +149,7 @@ print(regression(xs, ys))   # a=3.0001, b=0.5001, r=0.8164 = geo</pre>
 <script src="js/prob.js"></script>
 <script src="js/app.js"></script>
 <script>
-(function(){const a=document.querySelector("a.dl");if(!a)return;a.addEventListener("click",async ev=>{if(!/^https?:$/.test(location.protocol))return;ev.preventDefault();try{const r=await fetch(a.href,{method:"HEAD"});if(!r.ok)throw 0;const t=document.createElement("a");t.href=a.href;t.download="correlation-site.zip";document.body.appendChild(t);t.click();t.remove();}catch(e){alert("correlation-site.zip was not found next to the pages. Upload the zip to the same folder of the repository to enable this button.");}});})();
+(function(){const a=document.querySelector("a.dl");if(!a)return;a.addEventListener("click",async ev=>{if(!/^https?:$/.test(location.protocol))return;ev.preventDefault();try{const r=await fetch(a.href,{method:"HEAD"});if(!r.ok)throw 0;const t=document.createElement("a");t.href=a.href;t.download="Homework8.zip";document.body.appendChild(t);t.click();t.remove();}catch(e){alert("Homework8.zip was not found next to the pages. Upload the zip to the same folder of the repository to enable this button.");}});})();
 </script>
 </body>
 </html>
