@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework - Giuseppe Signorelli (2327983)</title>
+<style>
+  :root { --bg:#08111b; --card:#0f1e2e; --soft:#15304a; --line:#203d58; --ink:#e8f1fa; --muted:#93acc4; --main:#3b9de0; --main2:#6cc0ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.5;
+    background: radial-gradient(900px 500px at 15% -10%, #123a5e55, transparent 60%), radial-gradient(800px 500px at 100% 0%, #1b4f7a44, transparent 55%), var(--bg); min-height:100vh; }
+  .sheet { max-width:1040px; margin:0 auto; padding:30px 18px 56px; }
+  header { position:relative; overflow:hidden; background:linear-gradient(135deg,#0e3459,#17588a); border:1px solid #2a5a85; border-radius:22px; padding:32px 32px 28px; margin-bottom:26px; box-shadow:0 10px 34px rgba(0,0,0,.35); }
+  header::after { content:""; position:absolute; right:-70px; top:-70px; width:240px; height:240px; border-radius:50%; background:radial-gradient(circle,#6cc0ff55,transparent 70%); }
+  h1 { margin:0 0 8px; font-size:2rem; letter-spacing:-.01em; }
+  .student { margin:0 0 4px; font-weight:700; color:#d6ebfc; }
+  .sub { margin:0; color:#b4d2ec; font-size:.95rem; }
+  .hub { display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
+  @media (max-width:720px) { .hub { grid-template-columns:1fr; } header { padding:24px 20px; } h1 { font-size:1.6rem; } }
+  a.btn { position:relative; display:flex; align-items:flex-start; gap:16px; text-decoration:none; color:var(--ink); background:linear-gradient(160deg,var(--card),#0c1927); border:1px solid var(--line); border-radius:16px; padding:20px 22px; box-shadow:0 4px 16px rgba(0,0,0,.25); transition:transform .15s, border-color .15s, box-shadow .15s, background .15s; }
+  a.btn::before { content:""; position:absolute; left:0; top:14px; bottom:14px; width:3px; border-radius:3px; background:linear-gradient(var(--main2),var(--main)); opacity:.7; }
+  a.btn:hover { transform:translateY(-4px); border-color:var(--main); background:linear-gradient(160deg,var(--soft),#0f2438); box-shadow:0 12px 28px rgba(0,0,0,.4); }
+  .n { flex:none; width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg,var(--main2),var(--main)); color:#04121f; font-weight:800; font-size:1.1rem; display:grid; place-items:center; box-shadow:0 4px 12px rgba(59,157,224,.35); }
+  .body { flex:1; min-width:0; }
+  .t { display:block; font-weight:700; font-size:1.08rem; margin-bottom:3px; }
+  .s { display:block; color:var(--muted); font-size:.88rem; }
+  .go { align-self:center; flex:none; color:var(--main2); font-size:1.5rem; transition:transform .15s; }
+  a.btn:hover .go { transform:translateX(4px); }
+  footer { text-align:center; color:var(--muted); font-size:.85rem; margin-top:30px; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <h1>Homework</h1>
+    <p class="student">Giuseppe Signorelli &middot; Matricola 2327983</p>
+    <p class="sub">Probability, statistics and cryptography: pick an homework to open its interactive page.</p>
+  </header>
+  <div class="hub">
+    <a class="btn" href="homework2/index.html"><span class="n">1</span><span class="body"><span class="t">Homework 2</span><span class="s">Cryptography: the Caesar cipher and elliptic-curve cryptography (ECC), with worked examples.</span></span><span class="go">&rarr;</span></a>
+    <a class="btn" href="penetration/index.html"><span class="n">2</span><span class="body"><span class="t">Penetration</span><span class="s">Law of Large Numbers and Central Limit Theorem, shown with simulations.</span></span><span class="go">&rarr;</span></a>
+    <a class="btn" href="welford/index.html"><span class="n">3</span><span class="body"><span class="t">Welford</span><span class="s">Welford&rsquo;s algorithm for a stable, single-pass mean and variance.</span></span><span class="go">&rarr;</span></a>
+    <a class="btn" href="https://giuseppe1-1.github.io/Statistics_Homework/Homework4/index.html"><span class="n">4</span><span class="body"><span class="t">Integration</span><span class="s">Riemann vs Lebesgue integral, and the numerical computation of the normal CDF.</span></span><span class="go">&rarr;</span></a>
+    <a class="btn" href="https://giuseppe1-1.github.io/Statistics_Homework/Homework5/index.html"><span class="n">5</span><span class="body"><span class="t">Independence</span><span class="s">Contingency tables, expected frequencies and the chi-square test of independence.</span></span><span class="go">&rarr;</span></a>
+    <a class="btn" href="https://giuseppe1-1.github.io/Statistics_Homework/Homework6/index.html"><span class="n">6</span><span class="body"><span class="t">Modes of convergence</span><span class="s">Almost sure, in probability, L&sup2; and in distribution; their role in LLN and CLT, and why &radic;n appears.</span></span><span class="go">&rarr;</span></a>
+    <a class="btn" href="https://giuseppe1-1.github.io/Statistics_Homework/Homework7/index.html"><span class="n">7</span><span class="body"><span class="t">Conditional probability and Bayes</span><span class="s">Prior, likelihood and posterior, with diagnostic-test, Beta&ndash;Binomial and Normal&ndash;Normal examples.</span></span><span class="go">&rarr;</span></a>
+    <a class="btn" href="https://giuseppe1-1.github.io/Statistics_Homework/Homework8/index.html"><span class="n">8</span><span class="body"><span class="t">Correlation and regression</span><span class="s">Both regression lines, r as their geometric mean, and why independence implies uncorrelation.</span></span><span class="go">&rarr;</span></a>
+  </div>
+  <footer>Giuseppe Signorelli &middot; 2327983</footer>
+</div>
+</body>
+</html>
