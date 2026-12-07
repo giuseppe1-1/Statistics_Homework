@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poisson process and parabolic regression - Giuseppe Signorelli (2327983)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sheet" style="min-height:70vh">
+<header>
+  <h1>Homework &ndash; Poisson process and parabolic regression</h1>
+  <p class="student">Giuseppe Signorelli &middot; Matricola 2327983</p>
+  <p class="sub">Two exercises with theory, proofs and interactive simulations. Choose one.</p>
+  <a class="dl" href="Homework9.zip" download>&#11015; Download all files (.zip)</a>
+</header>
+<div class="hub">
+  <a class="bigbtn" href="ex1.html"><span class="tag2">Exercise 1</span><h2>Poisson process &amp; Cauchy&ndash;Schwarz</h2><p>Simulation of a Poisson process with rate &lambda;: empirical vs theoretical distributions of interarrival times (Exponential) and arrival times (Gamma/Erlang), with full proofs. Plus the Cauchy&ndash;Schwarz inequality (and H&ouml;lder as optional generalization).</p><span class="go">Open &rarr;</span></a>
+  <a class="bigbtn" href="ex2.html"><span class="tag2">Exercise 2</span><h2>Parabolic regression &amp; R&sup2;</h2><p>Least-squares fit with a parabola y = a + bx + cx&sup2; instead of a line; discussion of the coefficient of determination R&sup2;, its differences from the linear case, and when it coincides with Pearson&rsquo;s r&sup2;.</p><span class="go">Open &rarr;</span></a>
+</div>
+</div>
+<script>
+(function(){const a=document.querySelector("a.dl");if(!a)return;a.addEventListener("click",async ev=>{if(!/^https?:$/.test(location.protocol))return;ev.preventDefault();try{const r=await fetch(a.href,{method:"HEAD"});if(!r.ok)throw 0;const t=document.createElement("a");t.href=a.href;t.download="Homework9.zip";document.body.appendChild(t);t.click();t.remove();}catch(e){alert("Homework9.zip was not found next to the pages. Upload the zip to the same folder of the repository to enable this button.");}});})();
+</script>
+</body>
+</html>

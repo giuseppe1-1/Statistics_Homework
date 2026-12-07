@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parabolic regression &amp; R² - Giuseppe Signorelli (2327983)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sheet">
+<header>
+  <div class="navtop"><a href="index.html">&larr; Menu</a><a href="ex1.html">&larr; Poisson process</a></div>
+  <h1>Regression with a parabola and the coefficient of determination R&sup2;</h1>
+  <p class="student">Giuseppe Signorelli &middot; Matricola 2327983</p>
+  <p class="sub">Least-squares regression using a parabola y = a + bx + cx&sup2; instead of a straight line; discussion of R&sup2;, its differences from the linear case, and when it coincides with the square of Pearson&rsquo;s correlation coefficient.</p>
+  <nav class="toc"><a href="#parabola">1 Parabolic regression</a><a href="#r2">2 R&sup2; discussion</a><a href="#code">3 Code</a></nav>
+  <a class="dl" href="Homework9.zip" download>&#11015; Download all files (.zip)</a>
+</header>
+
+<section class="card" id="parabola">
+  <h2><span class="num">1</span><span>Regression with a parabola: y = a + bx + cx&sup2;</span></h2>
+  <p>Instead of a straight line we fit a quadratic model. The least-squares problem is</p>
+  <div class="result"><span class="eq">min<sub>a,b,c</sub> Q(a,b,c) = &sum;<sub>i</sub> (y<sub>i</sub> &minus; a &minus; b x<sub>i</sub> &minus; c x<sub>i</sub>&sup2;)&sup2;</span><span class="sub">Q is a convex quadratic in (a,b,c); the stationary point is the unique global minimum when the design matrix has full column rank.</span></div>
+  <div class="deriv">
+    <span class="eq">&part;Q/&part;a = &minus;2&sum;(y<sub>i</sub> &minus; a &minus; b x<sub>i</sub> &minus; c x<sub>i</sub>&sup2;) = 0</span><span class="why">&rArr; a = y&#772; &minus; b x&#772; &minus; c x&sup2;&#772; (the parabola passes through the centroid of (x, x&sup2;, y))</span>
+    <span class="eq">&part;Q/&part;b = &minus;2&sum;x<sub>i</sub>(y<sub>i</sub> &minus; a &minus; b x<sub>i</sub> &minus; c x<sub>i</sub>&sup2;) = 0</span><span class="why">normal equation</span>
+    <span class="eq">&part;Q/&part;c = &minus;2&sum;x<sub>i</sub>&sup2;(y<sub>i</sub> &minus; a &minus; b x<sub>i</sub> &minus; c x<sub>i</sub>&sup2;) = 0</span><span class="why">normal equation</span>
+    <span class="eq">in matrix form: X<sup>T</sup>X &beta; = X<sup>T</sup>y, &nbsp; X = [1, x<sub>i</sub>, x<sub>i</sub>&sup2;], &beta; = (a, b, c)<sup>T</sup></span><span class="why">solve the 3&times;3 linear system; X<sup>T</sup>X is positive definite if the x<sub>i</sub> take at least 3 distinct values</span>
+    <span class="eq">R&sup2; = 1 &minus; SSE/SST, &nbsp; SSE = &sum;(y<sub>i</sub> &minus; &ycirc;<sub>i</sub>)&sup2;, &nbsp; SST = &sum;(y<sub>i</sub> &minus; y&#772;)&sup2;</span><span class="why">coefficient of determination</span>
+  </div>
+  <div class="params">
+    <div class="wide"><label for="pds">Dataset</label><select id="pds" onchange="pdsChanged()"></select></div>
+  </div>
+  <div class="params hidden" id="pcustBox">
+    <div class="wide"><label for="pcustTxt">Your data: one pair &ldquo;x, y&rdquo; per line</label><textarea id="pcustTxt" class="short" spellcheck="false">-3, 8.1
+-2, 3.9
+-1, 1.8
+0, 0.9
+1, 1.7
+2, 4.2
+3, 8.9</textarea><button onclick="updateParabola()">Analyse my data</button></div>
+  </div>
+  <div class="box" id="pdsDesc"></div>
+  <div class="kpis" id="parKpis"></div>
+  <div class="figs2">
+    <figure><svg id="svgPar"></svg><figcaption>Data with the least-squares parabola &ycirc; = a + bx + cx&sup2; (blue). The straight line (orange, dashed) is shown for comparison.</figcaption></figure>
+    <figure><svg id="svgParRes"></svg><figcaption>Residuals of the parabola against x: they sum to zero and are orthogonal to 1, x, x&sup2; by the normal equations.</figcaption></figure>
+  </div>
+  <div class="tblwrap"><table class="res" id="parTab"></table></div>
+  <p class="note" id="parNote"></p>
+</section>
+
+<section class="card" id="r2">
+  <h2><span class="num">2</span><span>The coefficient of determination R&sup2;: linear vs parabolic</span></h2>
+  <div class="result"><span class="eq">linear: R&sup2; = r&sup2; = (S<sub>xy</sub>/&radic;(S<sub>xx</sub>S<sub>yy</sub>))&sup2;</span><span class="sub">for a straight line through the least-squares fit, R&sup2; equals the square of Pearson&rsquo;s r.</span></div>
+  <div class="deriv">
+    <span class="eq">parabola: R&sup2; = 1 &minus; SSE/SST, &nbsp; 0 &le; R&sup2; &le; 1</span><span class="why">R&sup2; is the square of the <b>multiple</b> correlation coefficient between y and the fitted values &ycirc; (or between y and the pair (x, x&sup2;))</span>
+    <span class="eq">R&sup2; = corr(y, &ycirc;)&sup2;</span><span class="why">always true for least-squares with an intercept: &ycirc; is the projection of y onto the column space, so the residual is orthogonal to &ycirc; and corr(y, &ycirc;)&sup2; = 1 &minus; SSE/SST</span>
+    <span class="eq">R&sup2;<sub>par</sub> &ge; R&sup2;<sub>lin</sub></span><span class="why">the linear model is a special case of the parabolic one (c = 0); adding a regressor cannot increase SSE, so R&sup2; cannot decrease</span>
+    <span class="eq">R&sup2;<sub>par</sub> = r&sup2; &nbsp;&hArr;&nbsp; c&#770; = 0</span><span class="why">when the fitted quadratic coefficient is zero, the parabola degenerates to the least-squares line and the two R&sup2; coincide; otherwise R&sup2;<sub>par</sub> &gt; r&sup2; strictly (unless the data are exactly linear, in which case c&#770; = 0 and both equal 1)</span>
+  </div>
+  <p><b>Key differences from the linear case.</b></p>
+  <ul class="plain">
+    <li><b>R&sup2; is no longer the square of Pearson&rsquo;s r</b> between x and y. It is the square of the multiple correlation between y and the two regressors (x, x&sup2;). Pearson&rsquo;s r only measures the <i>linear</i> component; R&sup2; captures linear + quadratic.</li>
+    <li><b>R&sup2; is non-decreasing</b> when the parabola is added, by the nesting argument above. A large increase signals a genuine curvature; a tiny increase may just be overfitting (each extra parameter costs one degree of freedom).</li>
+    <li><b>Adjusted R&sup2;</b> penalises the extra parameter: R&sup2;<sub>adj</sub> = 1 &minus; (1&minus;R&sup2;)(n&minus;1)/(n&minus;p), with p = 3 for the parabola and p = 2 for the line. Use it to compare the two models fairly.</li>
+    <li><b>Conditions for equality:</b> R&sup2;<sub>par</sub> = r&sup2; exactly when the least-squares parabola has c&#770; = 0, i.e. when the quadratic term does not improve the fit (data linear, or x symmetric with y having no quadratic component). In that case the parabola coincides with the line.</li>
+  </ul>
+  <div class="kpis" id="r2Kpis"></div>
+  <div class="callout"><b>In one sentence.</b> For a line, R&sup2; = r&sup2;; for a parabola, R&sup2; is the squared multiple correlation with (x, x&sup2;), it is always at least r&sup2;, and it equals r&sup2; precisely when the fitted quadratic coefficient vanishes.</div>
+</section>
+
+<section class="card" id="code">
+  <h2><span class="num">3</span><span>The same computation in code</span></h2>
+  <p>Pure Python, no libraries (<code>poisson_regression.py</code> also accepts a CSV file: <code>python3 poisson_regression.py data.csv</code>); the browser version is in <code>js/ex2.js</code>.</p>
+  <pre class="code" id="pyCode2"><button class="copy ghost" onclick="copyCode('pyCode2', this)">Copy</button>import sys, math
+
+def parabola_fit(xs, ys):
+    n = len(xs)
+    def s(k):  return sum(x**k for x in xs)
+    def sy(k): return sum(y * x**k for x, y in zip(xs, ys))
+    A = [[n, s(1), s(2)],
+         [s(1), s(2), s(3)],
+         [s(2), s(3), s(4)]]
+    b = [sum(ys), sy(1), sy(2)]
+    def det(M):
+        return (M[0][0]*(M[1][1]*M[2][2]-M[1][2]*M[2][1])
+              - M[0][1]*(M[1][0]*M[2][2]-M[1][2]*M[2][0])
+              + M[0][2]*(M[1][0]*M[2][1]-M[1][1]*M[2][0]))
+    D = det(A)
+    def repl(col, v):
+        return [[v[i] if j==col else A[i][j] for j in range(3)] for i in range(3)]
+    a  = det(repl(0,b))/D
+    bb = det(repl(1,b))/D
+    c  = det(repl(2,b))/D
+    ybar = sum(ys)/n
+    sse = sum((y - (a + bb*x + c*x*x))**2 for x, y in zip(xs, ys))
+    sst = sum((y - ybar)**2 for y in ys)
+    r2 = 1 - sse/sst
+    mx = sum(xs)/n; my = ybar
+    sxx = sum((x-mx)**2 for x in xs)
+    syy = sst
+    sxy = sum((x-mx)*(y-my) for x, y in zip(xs, ys))
+    r = sxy / math.sqrt(sxx * syy)
+    return dict(a=a, b=bb, c=c, R2=r2, r2_lin=r*r, SSE=sse, SST=sst)
+
+if __name__ == "__main__":
+    xs = [-3,-2,-1,0,1,2,3]
+    ys = [8.1,3.9,1.8,0.9,1.7,4.2,8.9]
+    R = parabola_fit(xs, ys)
+    print(f"Parabola: y = {R['a']:.6f} + {R['b']:.6f} x + {R['c']:.6f} x^2")
+    print(f"  R^2 (parabola) = {R['R2']:.6f}")
+    print(f"  r^2 (linear)   = {R['r2_lin']:.6f}")
+    if abs(R['c']) < 1e-9:
+        print("  c = 0  ->  R^2 = r^2  (parabola degenerates to the line)")
+    else:
+        print(f"  c = {R['c']:.6f} != 0  ->  R^2 > r^2  (quadratic term improves the fit)")</pre>
+</section>
+</div>
+<script src="js/charts.js"></script>
+<script src="js/prob.js"></script>
+<script src="js/ex2.js"></script>
+<script>
+function copyCode(id,btn){const el=document.getElementById(id);const txt=el.innerText.replace(/^Copy\n/,'');navigator.clipboard.writeText(txt).then(()=>{btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1200);});}
+(function(){const a=document.querySelector("a.dl");if(!a)return;a.addEventListener("click",async ev=>{if(!/^https?:$/.test(location.protocol))return;ev.preventDefault();try{const r=await fetch(a.href,{method:"HEAD"});if(!r.ok)throw 0;const t=document.createElement("a");t.href=a.href;t.download="Homework9.zip";document.body.appendChild(t);t.click();t.remove();}catch(e){alert("Homework9.zip was not found next to the pages. Upload the zip to the same folder of the repository to enable this button.");}});})();
+</script>
+</body>
+</html>

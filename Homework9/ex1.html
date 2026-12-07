@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poisson process &amp; Cauchy–Schwarz - Giuseppe Signorelli (2327983)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sheet">
+<header>
+  <div class="navtop"><a href="index.html">&larr; Menu</a><a href="ex2.html">Parabolic regression &rarr;</a></div>
+  <h1>Poisson process and the Cauchy&ndash;Schwarz inequality</h1>
+  <p class="student">Giuseppe Signorelli &middot; Matricola 2327983</p>
+  <p class="sub">Simulation of a Poisson process with rate &lambda;: empirical distributions of arrival times and interarrival times compared with the theoretical ones, with full proofs; and the Cauchy&ndash;Schwarz inequality (Exercise 1.B), with H&ouml;lder as optional generalization.</p>
+  <nav class="toc"><a href="#poisson">1 Poisson process</a><a href="#proofs">2 Proofs</a><a href="#cs">3 Cauchy&ndash;Schwarz</a><a href="#code">4 Code</a></nav>
+  <a class="dl" href="Homework9.zip" download>&#11015; Download all files (.zip)</a>
+</header>
+
+<section class="card" id="poisson">
+  <h2><span class="num">1</span><span>Simulating a Poisson process with rate &lambda;</span></h2>
+  <p>A Poisson process with rate &lambda; &gt; 0 is a counting process N(t) such that the number of arrivals in any interval of length t is Poisson(&lambda;t), and arrivals in disjoint intervals are independent. Here we simulate it and compare the <b>empirical</b> distributions of the arrival times T<sub>n</sub> and of the interarrival times &tau;<sub>n</sub> = T<sub>n</sub> &minus; T<sub>n&minus;1</sub> with the <b>theoretical</b> ones.</p>
+  <div class="params">
+    <div><label for="lam">Rate &lambda;</label><input type="number" id="lam" value="1.5" min="0.05" max="20" step="0.05" onchange="updatePoisson()"></div>
+    <div><label for="nArr">Number of arrivals n</label><input type="number" id="nArr" value="300" min="10" max="5000" onchange="updatePoisson()"></div>
+    <div><label for="seed">Seed</label><input type="number" id="seed" value="2327983" onchange="updatePoisson()"></div>
+    <div><button onclick="seed++;updatePoisson()">New sample</button></div>
+  </div>
+  <div class="kpis" id="poisKpis"></div>
+  <div class="figs2">
+    <figure><svg id="svgTau"></svg><figcaption>Interarrival times &tau;<sub>n</sub>: empirical histogram vs the theoretical Exponential(&lambda;) density f(t) = &lambda;e<sup>&minus;&lambda;t</sup>.</figcaption></figure>
+    <figure><svg id="svgT"></svg><figcaption>Arrival times T<sub>n</sub>: empirical histogram vs the theoretical Gamma(n, &lambda;) density (Erlang).</figcaption></figure>
+  </div>
+  <div class="tblwrap"><table class="res" id="poisTab"></table></div>
+  <p class="note" id="poisNote"></p>
+</section>
+
+<section class="card" id="proofs">
+  <h2><span class="num">2</span><span>Theoretical results (proofs)</span></h2>
+
+  <h3>2.1 Interarrival times are Exponential(&lambda;)</h3>
+  <div class="result"><span class="eq">&tau;<sub>n</sub> = T<sub>n</sub> &minus; T<sub>n&minus;1</sub> &nbsp;&sim;&nbsp; Exp(&lambda;), &nbsp; f<sub>&tau;</sub>(t) = &lambda;e<sup>&minus;&lambda;t</sup>, t &ge; 0</span></div>
+  <div class="deriv">
+    <span class="eq">P(&tau;<sub>1</sub> &gt; t) = P(no arrival in (0, t]) = P(N(t) = 0) = e<sup>&minus;&lambda;t</sup></span><span class="why">definition: N(t) ~ Poisson(&lambda;t), so P(N(t)=0)=e<sup>&minus;&lambda;t</sup></span>
+    <span class="eq">F<sub>&tau;</sub>(t) = 1 &minus; e<sup>&minus;&lambda;t</sup>, &nbsp; f<sub>&tau;</sub>(t) = &lambda;e<sup>&minus;&lambda;t</sup></span><span class="why">differentiate the CDF</span>
+    <span class="eq">memorylessness: P(&tau; &gt; s+t | &tau; &gt; s) = P(&tau; &gt; t)</span><span class="why">the process &ldquo;restarts&rdquo; after each arrival; the same argument applies to every &tau;<sub>n</sub> by the independent-increments property</span>
+  </div>
+
+  <h3>2.2 Arrival times are Gamma(n, &lambda;)</h3>
+  <div class="result"><span class="eq">T<sub>n</sub> = &tau;<sub>1</sub> + &hellip; + &tau;<sub>n</sub> &nbsp;&sim;&nbsp; Gamma(n, &lambda;), &nbsp; f<sub>T<sub>n</sub></sub>(t) = &lambda;<sup>n</sup> t<sup>n&minus;1</sup> e<sup>&minus;&lambda;t</sup> / (n&minus;1)!, t &ge; 0</span></div>
+  <div class="deriv">
+    <span class="eq">P(T<sub>n</sub> &le; t) = P(N(t) &ge; n) = &sum;<sub>k&ge;n</sub> e<sup>&minus;&lambda;t</sup>(&lambda;t)<sup>k</sup>/k!</span><span class="why">the n-th arrival has occurred by time t iff at least n arrivals occurred in (0, t]</span>
+    <span class="eq">f<sub>T<sub>n</sub></sub>(t) = d/dt P(N(t) &ge; n) = &lambda;e<sup>&minus;&lambda;t</sup>(&lambda;t)<sup>n&minus;1</sup>/(n&minus;1)!</span><span class="why">telescoping sum: consecutive terms cancel, leaving the first</span>
+    <span class="eq">equivalently: sum of n i.i.d. Exp(&lambda;) = Gamma(n, &lambda;)</span><span class="why">convolution of exponentials; the density above is the Erlang density</span>
+  </div>
+
+  <h3>2.3 N(t) is Poisson(&lambda;t)</h3>
+  <div class="deriv">
+    <span class="eq">P(N(t) = k) = e<sup>&minus;&lambda;t</sup>(&lambda;t)<sup>k</sup>/k!</span><span class="why">stated as the defining property; it follows from the independent-increments + exponential-interarrival construction</span>
+    <span class="eq">E[N(t)] = &lambda;t, &nbsp; Var[N(t)] = &lambda;t</span><span class="why">mean and variance of a Poisson variable</span>
+  </div>
+</section>
+
+<section class="card" id="cs">
+  <h2><span class="num">3</span><span>Cauchy&ndash;Schwarz inequality (Exercise 1.B)</span></h2>
+  <div class="result"><span class="eq">|x &middot; y| &le; &#8214;x&#8214; &#8214;y&#8214; &nbsp; for all x, y &isin; &#8477;<sup>n</sup></span><span class="sub">Equality holds iff x and y are linearly dependent (one is a scalar multiple of the other).</span></div>
+  <h3>Proof (algebraic, via the discriminant)</h3>
+  <div class="deriv">
+    <span class="eq">0 &le; &#8214;x &minus; ty&#8214;&sup2; = &#8214;x&#8214;&sup2; &minus; 2t (x &middot; y) + t&sup2; &#8214;y&#8214;&sup2;</span><span class="why">true for every real t; the right-hand side is a quadratic in t with non-negative values</span>
+    <span class="eq">&rArr; discriminant &Delta; = 4(x &middot; y)&sup2; &minus; 4&#8214;x&#8214;&sup2;&#8214;y&#8214;&sup2; &le; 0</span><span class="why">a quadratic with non-negative values has discriminant &le; 0 (or &#8214;y&#8214; = 0, trivial case)</span>
+    <span class="eq">&rArr; (x &middot; y)&sup2; &le; &#8214;x&#8214;&sup2;&#8214;y&#8214;&sup2; &rArr; |x &middot; y| &le; &#8214;x&#8214;&#8214;y&#8214; &nbsp; &#8718;</span><span class="why">take square roots</span>
+  </div>
+  <h3>Why it normalises r</h3>
+  <div class="deriv">
+    <span class="eq">r = S<sub>xy</sub>/&radic;(S<sub>xx</sub>S<sub>yy</sub>) = (x&#771; &middot; y&#771;)/(&#8214;x&#771;&#8214;&#8214;y&#771;&#8214;)</span><span class="why">with x&#771;<sub>i</sub> = x<sub>i</sub> &minus; x&#772;, y&#771;<sub>i</sub> = y<sub>i</sub> &minus; y&#772;</span>
+    <span class="eq">|r| &le; 1 &nbsp; by Cauchy&ndash;Schwarz, with equality iff x&#771; and y&#771; are proportional</span><span class="why">i.e. the points lie exactly on a line</span>
+  </div>
+  <h3>Optional: H&ouml;lder&rsquo;s inequality (generalization)</h3>
+  <div class="result"><span class="eq">&sum;<sub>i</sub> |x<sub>i</sub> y<sub>i</sub>| &le; (&#8214;x&#8214;<sub>p</sub>) (&#8214;y&#8214;<sub>q</sub>), &nbsp; 1/p + 1/q = 1, &nbsp; p, q &gt; 1</span><span class="sub">Cauchy&ndash;Schwarz is the case p = q = 2.</span></div>
+  <div class="deriv">
+    <span class="eq">Young: ab &le; a<sup>p</sup>/p + b<sup>q</sup>/q for a, b &ge; 0</span><span class="why">from convexity of the exponential (or of t &mapsto; t<sup>p</sup>)</span>
+    <span class="eq">set a = |x<sub>i</sub>|/&#8214;x&#8214;<sub>p</sub>, b = |y<sub>i</sub>|/&#8214;y&#8214;<sub>q</sub> and sum over i</span><span class="why">normalise first; both vectors have unit p- and q-norm</span>
+    <span class="eq">&sum;<sub>i</sub> |x<sub>i</sub>y<sub>i</sub>|/(&#8214;x&#8214;<sub>p</sub>&#8214;y&#8214;<sub>q</sub>) &le; (1/p)&sum;|x<sub>i</sub>|<sup>p</sup>/&#8214;x&#8214;<sub>p</sub><sup>p</sup> + (1/q)&sum;|y<sub>i</sub>|<sup>q</sup>/&#8214;y&#8214;<sub>q</sub><sup>q</sup> = 1/p + 1/q = 1 &nbsp; &#8718;</span><span class="why">multiply back by &#8214;x&#8214;<sub>p</sub>&#8214;y&#8214;<sub>q</sub></span>
+  </div>
+</section>
+
+<section class="card" id="code">
+  <h2><span class="num">4</span><span>The same computation in code</span></h2>
+  <p>Pure Python, no libraries (<code>poisson_regression.py</code> also accepts a CSV file: <code>python3 poisson_regression.py data.csv</code>); the browser version is in <code>js/ex1.js</code>.</p>
+  <pre class="code" id="pyCode1"><button class="copy ghost" onclick="copyCode('pyCode1', this)">Copy</button>import random
+
+def poisson_process(lam, n, seed=2327983):
+    rng = random.Random(seed)
+    taus, T, t = [], [], 0.0
+    for _ in range(n):
+        tau = rng.expovariate(lam)   # Exp(lam)
+        taus.append(tau); t += tau
+        T.append(t)
+    return taus, T
+
+if __name__ == "__main__":
+    lam, n = 1.5, 300
+    taus, T = poisson_process(lam, n)
+    print(f"Poisson process λ = {lam}, n = {n}")
+    print(f"  E[τ] empirical = {sum(taus)/len(taus):.4f}   theoretical = {1/lam:.4f}")
+    print(f"  Var[τ] empirical = {sum((t-sum(taus)/len(taus))**2 for t in taus)/len(taus):.4f}   theoretical = {1/lam**2:.4f}")
+    print(f"  E[T_n] empirical = {sum(T)/len(T):.4f}   theoretical = {n/lam:.4f}")</pre>
+</section>
+</div>
+<script src="js/charts.js"></script>
+<script src="js/prob.js"></script>
+<script src="js/ex1.js"></script>
+<script>
+function copyCode(id,btn){const el=document.getElementById(id);const txt=el.innerText.replace(/^Copy\n/,'');navigator.clipboard.writeText(txt).then(()=>{btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1200);});}
+(function(){const a=document.querySelector("a.dl");if(!a)return;a.addEventListener("click",async ev=>{if(!/^https?:$/.test(location.protocol))return;ev.preventDefault();try{const r=await fetch(a.href,{method:"HEAD"});if(!r.ok)throw 0;const t=document.createElement("a");t.href=a.href;t.download="Homework9.zip";document.body.appendChild(t);t.click();t.remove();}catch(e){alert("Homework9.zip was not found next to the pages. Upload the zip to the same folder of the repository to enable this button.");}});})();
+</script>
+</body>
+</html>
