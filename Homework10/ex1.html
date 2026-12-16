@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GBM &amp; Ornstein&ndash;Uhlenbeck - Giuseppe Signorelli (2327983)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sheet">
+<header>
+  <div class="navtop"><a href="index.html">&larr; Menu</a><a href="ex2.html">Poisson limit &rarr;</a></div>
+  <h1>Geometric Brownian Motion and mean-reverting (Ornstein&ndash;Uhlenbeck) processes</h1>
+  <p class="student">Giuseppe Signorelli &middot; Matricola 2327983</p>
+  <p class="sub">Simulation of GBM dS<sub>t</sub> = &mu;S<sub>t</sub>dt + &sigma;S<sub>t</sub>dW<sub>t</sub> and of the OU process dX<sub>t</sub> = &theta;(&kappa; &minus; X<sub>t</sub>)dt + &sigma;dW<sub>t</sub>: trajectories compared, empirical vs theoretical moments and distributions, with full derivations.</p>
+  <nav class="toc"><a href="#sim">1 Simulation</a><a href="#proofs">2 Theory &amp; proofs</a><a href="#code">3 Code</a></nav>
+  <a class="dl" href="Homework10.zip" download>&#11015; Download all files (.zip)</a>
+</header>
+
+<section class="card" id="sim">
+  <h2><span class="num">1</span><span>Simulating and comparing the two trajectories</span></h2>
+  <p><b>GBM.</b> S<sub>t</sub> solves dS<sub>t</sub> = &mu;S<sub>t</sub>dt + &sigma;S<sub>t</sub>dW<sub>t</sub>, so S<sub>t</sub> = S<sub>0</sub> exp((&mu; &minus; &sigma;&sup2;/2)t + &sigma;W<sub>t</sub>) and ln S<sub>t</sub> is a Brownian motion with drift. <b>OU.</b> X<sub>t</sub> solves dX<sub>t</sub> = &theta;(&kappa; &minus; X<sub>t</sub>)dt + &sigma;dW<sub>t</sub>, so X<sub>t</sub> = &kappa; + (X<sub>0</sub>&minus;&kappa;)e<sup>&minus;&theta;t</sup> + &sigma;&int;<sub>0</sub><sup>t</sup>e<sup>&minus;&theta;(t&minus;s)</sup>dW<sub>s</sub>, i.e. a Gaussian around &kappa; that does <i>not</i> drift to infinity. We simulate both on the same grid and the same Brownian path, then compare paths, moments and terminal distributions.</p>
+  <div class="params">
+    <div><label for="gbmS0">GBM S<sub>0</sub></label><input type="number" id="gbmS0" value="100" step="1" onchange="updateGBM()"></div>
+    <div><label for="gbmMu">Drift &mu;</label><input type="number" id="gbmMu" value="0.08" step="0.01" onchange="updateGBM()"></div>
+    <div><label for="gbmSig">Volatility &sigma;</label><input type="number" id="gbmSig" value="0.25" min="0.01" step="0.01" onchange="updateGBM()"></div>
+    <div><label for="ouK">OU mean &kappa;</label><input type="number" id="ouK" value="100" step="1" onchange="updateGBM()"></div>
+    <div><label for="ouTh">OU speed &theta;</label><input type="number" id="ouTh" value="0.8" min="0.01" step="0.05" onchange="updateGBM()"></div>
+    <div><label for="tHor">Horizon T</label><input type="number" id="tHor" value="5" min="0.5" step="0.5" onchange="updateGBM()"></div>
+    <div><label for="nSteps">Time steps m</label><input type="number" id="nSteps" value="500" min="50" max="5000" step="50" onchange="updateGBM()"></div>
+    <div><label for="nPaths">Paths N</label><input type="number" id="nPaths" value="200" min="10" max="5000" step="10" onchange="updateGBM()"></div>
+    <div><label for="seed1">Seed</label><input type="number" id="seed1" value="2327983" onchange="updateGBM()"></div>
+    <div><button onclick="seed1++;updateGBM()">New sample</button></div>
+  </div>
+  <div class="kpis" id="gbmKpis"></div>
+  <div class="figs2">
+    <figure><svg id="svgPaths"></svg><figcaption>Ten GBM trajectories (blue) and ten OU trajectories (orange), same Brownian path and same grid. GBM spreads multiplicatively and can never go negative; OU is pulled back to &kappa;.</figcaption></figure>
+    <figure><svg id="svgMoments"></svg><figcaption>Empirical mean (solid) and &plusmn;1 standard deviation band (shaded) across the N paths, compared with the theoretical E[S<sub>t</sub>], &radic;Var(S<sub>t</sub>) and E[X<sub>t</sub>], &radic;Var(X<sub>t</sub>).</figcaption></figure>
+  </div>
+  <div class="figs2">
+    <figure><svg id="svgHistGbm"></svg><figcaption>Terminal GBM values S<sub>T</sub>: empirical histogram vs the theoretical lognormal density.</figcaption></figure>
+    <figure><svg id="svgHistOu"></svg><figcaption>Terminal OU values X<sub>T</sub>: empirical histogram vs the theoretical Normal(&kappa; + (X<sub>0</sub>&minus;&kappa;)e<sup>&minus;&theta;T</sup>, &sigma;&sup2;(1&minus;e<sup>&minus;2&theta;T</sup>)/(2&theta;)).</figcaption></figure>
+  </div>
+  <div class="tblwrap"><table class="res" id="gbmTab"></table></div>
+  <p class="note" id="gbmNote"></p>
+</section>
+
+<section class="card" id="proofs">
+  <h2><span class="num">2</span><span>Theoretical results (proofs)</span></h2>
+
+  <h3>2.1 GBM: solution and lognormal law</h3>
+  <div class="result"><span class="eq">S<sub>t</sub> = S<sub>0</sub> exp((&mu; &minus; &sigma;&sup2;/2)t + &sigma;W<sub>t</sub>), &nbsp; ln(S<sub>t</sub>/S<sub>0</sub>) ~ N((&mu;&minus;&sigma;&sup2;/2)t, &sigma;&sup2;t)</span></div>
+  <div class="deriv">
+    <span class="eq">d(ln S<sub>t</sub>) = (1/S<sub>t</sub>)dS<sub>t</sub> &minus; (1/2S<sub>t</sub>&sup2;)d&#10216;S&#10217;<sub>t</sub> = (&mu; &minus; &sigma;&sup2;/2)dt + &sigma;dW<sub>t</sub></span><span class="why">It&ocirc;&rsquo;s formula with f(x) = ln x; d&#10216;S&#10217;<sub>t</sub> = &sigma;&sup2;S<sub>t</sub>&sup2;dt</span>
+    <span class="eq">ln S<sub>t</sub> = ln S<sub>0</sub> + (&mu; &minus; &sigma;&sup2;/2)t + &sigma;W<sub>t</sub></span><span class="why">integrate from 0 to t; W<sub>t</sub> ~ N(0,t)</span>
+    <span class="eq">E[S<sub>t</sub>] = S<sub>0</sub>e<sup>&mu;t</sup>, &nbsp; Var(S<sub>t</sub>) = S<sub>0</sub>&sup2;e<sup>2&mu;t</sup>(e<sup>&sigma;&sup2;t</sup> &minus; 1)</span><span class="why">moment generating function of the normal: E[e<sup>&sigma;W<sub>t</sub></sup>] = e<sup>&sigma;&sup2;t/2</sup></span>
+  </div>
+
+  <h3>2.2 OU: solution and Gaussian marginal</h3>
+  <div class="result"><span class="eq">X<sub>t</sub> = &kappa; + (X<sub>0</sub>&minus;&kappa;)e<sup>&minus;&theta;t</sup> + &sigma;&int;<sub>0</sub><sup>t</sup>e<sup>&minus;&theta;(t&minus;s)</sup>dW<sub>s</sub></span><span class="sub">Gaussian with mean &kappa; + (X<sub>0</sub>&minus;&kappa;)e<sup>&minus;&theta;t</sup> and variance &sigma;&sup2;(1&minus;e<sup>&minus;2&theta;t</sup>)/(2&theta;).</span></div>
+  <div class="deriv">
+    <span class="eq">d(e<sup>&theta;t</sup>X<sub>t</sub>) = e<sup>&theta;t</sup>(&theta;&kappa;dt + &sigma;dW<sub>t</sub>)</span><span class="why">integrating factor e<sup>&theta;t</sup>; the &minus;&theta;X<sub>t</sub> term cancels</span>
+    <span class="eq">e<sup>&theta;t</sup>X<sub>t</sub> = X<sub>0</sub> + &theta;&kappa;&int;<sub>0</sub><sup>t</sup>e<sup>&theta;s</sup>ds + &sigma;&int;<sub>0</sub><sup>t</sup>e<sup>&theta;s</sup>dW<sub>s</sub></span><span class="why">integrate and divide by e<sup>&theta;t</sup>; the It&ocirc; integral is Gaussian, mean 0, variance &int;<sub>0</sub><sup>t</sup>&sigma;&sup2;e<sup>&minus;2&theta;(t&minus;s)</sup>ds</span>
+    <span class="eq">Cov(X<sub>s</sub>,X<sub>t</sub>) = (&sigma;&sup2;/(2&theta;))e<sup>&minus;&theta;|t&minus;s|</sup>(1&minus;e<sup>&minus;2&theta;min(s,t)</sup>)</span><span class="why">It&ocirc; isometry; as t &rarr; &infin; the process converges to the stationary N(&kappa;, &sigma;&sup2;/(2&theta;))</span>
+  </div>
+
+  <h3>2.3 Why the two behave differently</h3>
+  <div class="deriv">
+    <span class="eq">GBM: ln S<sub>t</sub> is a Brownian motion with drift &rArr; no stationary distribution, support (0,&infin;), E[S<sub>t</sub>] grows exponentially</span><span class="why">multiplicative noise; S<sub>t</sub> &gt; 0 a.s.</span>
+    <span class="eq">OU: linear drift pulls X<sub>t</sub> back to &kappa; &rArr; stationary N(&kappa;, &sigma;&sup2;/(2&theta;)), support &#8477;</span><span class="why">additive noise; mean reversion rate &theta;, half-life ln2/&theta;</span>
+  </div>
+</section>
+
+<section class="card" id="code">
+  <h2><span class="num">3</span><span>The same computation in code</span></h2>
+  <p>Pure Python, no libraries; the browser version is in <code>js/ex1.js</code>.</p>
+  <pre class="code" id="pyCode1"><button class="copy ghost" onclick="copyCode('pyCode1', this)">Copy</button>import math, random
+
+def gbm_paths(S0, mu, sigma, T, m, N, seed=2327983):
+    rng = random.Random(seed)
+    dt = T / m
+    paths = []
+    for _ in range(N):
+        S, path = S0, [S0]
+        for _ in range(m):
+            dW = math.sqrt(dt) * rng.gauss(0, 1)
+            S *= math.exp((mu - 0.5*sigma*sigma)*dt + sigma*dW)
+            path.append(S)
+        paths.append(path)
+    return paths
+
+def ou_paths(X0, kappa, theta, sigma, T, m, N, seed=2327983):
+    rng = random.Random(seed)
+    dt = T / m
+    paths = []
+    for _ in range(N):
+        X, path = X0, [X0]
+        for _ in range(m):
+            dW = math.sqrt(dt) * rng.gauss(0, 1)
+            X += theta*(kappa - X)*dt + sigma*dW
+            path.append(X)
+        paths.append(path)
+    return paths
+
+if __name__ == "__main__":
+    T, m, N = 5.0, 500, 200
+    S = gbm_paths(100, 0.08, 0.25, T, m, N)
+    X = ou_paths(100, 100, 0.8, 0.25, T, m, N)
+    print(f"GBM  E[S_T] empirical = {sum(p[-1] for p in S)/N:.4f}  theoretical = {100*math.exp(0.08*T):.4f}")
+    print(f"OU   E[X_T] empirical = {sum(p[-1] for p in X)/N:.4f}  theoretical = {100:.4f}")</pre>
+</section>
+</div>
+<script src="js/charts.js"></script>
+<script src="js/prob.js"></script>
+<script src="js/ex1.js"></script>
+<script>
+function copyCode(id,btn){const el=document.getElementById(id);const txt=el.innerText.replace(/^Copy\n/,'');navigator.clipboard.writeText(txt).then(()=>{btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1200);});}
+(function(){const a=document.querySelector("a.dl");if(!a)return;a.addEventListener("click",async ev=>{if(!/^https?:$/.test(location.protocol))return;ev.preventDefault();try{const r=await fetch(a.href,{method:"HEAD"});if(!r.ok)throw 0;const t=document.createElement("a");t.href=a.href;t.download="Homework10.zip";document.body.appendChild(t);t.click();t.remove();}catch(e){alert("Homework10.zip was not found next to the pages. Upload the zip to the same folder of the repository to enable this button.");}});})();
+</script>
+</body>
+</html>

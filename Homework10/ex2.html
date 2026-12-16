@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poisson limit of the Multinomial - Giuseppe Signorelli (2327983)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sheet">
+<header>
+  <div class="navtop"><a href="index.html">&larr; Menu</a><a href="ex1.html">&larr; GBM &amp; OU</a></div>
+  <h1>The Poisson distribution as the n &rarr; &infin; limit of the Multinomial</h1>
+  <p class="student">Giuseppe Signorelli &middot; Matricola 2327983</p>
+  <p class="sub">Multinomial(n; p<sub>1</sub>,&hellip;,p<sub>k</sub>) with np<sub>i</sub> &rarr; &lambda;<sub>i</sub> fixed converges to independent Poisson(&lambda;<sub>i</sub>): proof, numerical convergence, and comparison with the binomial special case.</p>
+  <nav class="toc"><a href="#sim">1 Simulation</a><a href="#proofs">2 Proof</a><a href="#code">3 Code</a></nav>
+  <a class="dl" href="Homework10.zip" download>&#11015; Download all files (.zip)</a>
+</header>
+
+<section class="card" id="sim">
+  <h2><span class="num">1</span><span>Numerical convergence to the Poisson limit</span></h2>
+  <p>We fix &lambda; and increase n, setting p = &lambda;/n (binomial case, k = 2) and, more generally, p<sub>i</sub> = &lambda;<sub>i</sub>/n for k categories. The table shows the exact multinomial probability at a fixed cell against the Poisson(&lambda;) limit, and the total variation distance between the two distributions.</p>
+  <div class="params">
+    <div><label for="lam2">Rate &lambda;</label><input type="number" id="lam2" value="1.5" min="0.05" max="20" step="0.05" onchange="updateLimit()"></div>
+    <div><label for="kCell">Target count k</label><input type="number" id="kCell" value="1" min="0" max="20" step="1" onchange="updateLimit()"></div>
+    <div><label for="nMax">Largest n</label><input type="number" id="nMax" value="10000" min="10" max="1000000" step="10" onchange="updateLimit()"></div>
+    <div><button onclick="updateLimit()">Recompute</button></div>
+  </div>
+  <div class="kpis" id="limKpis"></div>
+  <div class="figs2">
+    <figure><svg id="svgConv"></svg><figcaption>Multinomial(n, &lambda;/n) probability at k (blue bars) vs the Poisson(&lambda;) pmf (orange line), as n grows.</figcaption></figure>
+    <figure><svg id="svgTv"></svg><figcaption>Total variation distance &#8214;P<sub>n</sub> &minus; P<sub>&infin;</sub>&#8214;<sub>TV</sub> on a log&ndash;log scale: it decreases like O(1/n).</figcaption></figure>
+  </div>
+  <div class="tblwrap"><table class="res" id="limTab"></table></div>
+  <p class="note" id="limNote"></p>
+</section>
+
+<section class="card" id="proofs">
+  <h2><span class="num">2</span><span>Proof: Multinomial &rarr; independent Poisson</span></h2>
+  <div class="result"><span class="eq">P(N<sub>1</sub>=k<sub>1</sub>,&hellip;,N<sub>k</sub>=k<sub>k</sub>) = n!/(k<sub>1</sub>!&hellip;k<sub>k</sub>!(n&minus;&sum;k<sub>i</sub>)!) &prod;<sub>i</sub>p<sub>i</sub><sup>k<sub>i</sub></sup>(1&minus;&sum;p<sub>i</sub>)<sup>n&minus;&sum;k<sub>i</sub></sup> &rarr; &prod;<sub>i</sub> e<sup>&minus;&lambda;<sub>i</sub></sup>&lambda;<sub>i</sub><sup>k<sub>i</sub></sup>/k<sub>i</sub>!</span><span class="sub">with np<sub>i</sub> &rarr; &lambda;<sub>i</sub> and &sum;&lambda;<sub>i</sub> = &lambda;.</span></div>
+  <div class="deriv">
+    <span class="eq">n!/(n&minus;&sum;k<sub>i</sub>)! &middot; &prod;<sub>i</sub>(p<sub>i</sub><sup>k<sub>i</sub></sup>/k<sub>i</sub>!) &middot; (1&minus;&sum;p<sub>i</sub>)<sup>n&minus;&sum;k<sub>i</sub></sup></span><span class="why">rewrite the multinomial coefficient</span>
+    <span class="eq">n!/(n&minus;m)! &middot; n<sup>&minus;m</sup> &rarr; 1 &nbsp; (m = &sum;k<sub>i</sub> fixed)</span><span class="why">n(n&minus;1)&hellip;(n&minus;m+1)/n<sup>m</sup> &rarr; 1</span>
+    <span class="eq">&prod;<sub>i</sub>(np<sub>i</sub>)<sup>k<sub>i</sub></sup>/k<sub>i</sub>! &rarr; &prod;<sub>i</sub>&lambda;<sub>i</sub><sup>k<sub>i</sub></sup>/k<sub>i</sub>!</span><span class="why">np<sub>i</sub> &rarr; &lambda;<sub>i</sub></span>
+    <span class="eq">(1&minus;&lambda;/n)<sup>n&minus;m</sup> = (1&minus;&lambda;/n)<sup>n</sup>(1&minus;&lambda;/n)<sup>&minus;m</sup> &rarr; e<sup>&minus;&lambda;</sup>&middot;1</span><span class="why">(1&minus;&lambda;/n)<sup>n</sup> &rarr; e<sup>&minus;&lambda;</sup>; the second factor &rarr; 1</span>
+    <span class="eq">&rArr; joint pmf &rarr; &prod;<sub>i</sub> e<sup>&minus;&lambda;<sub>i</sub></sup>&lambda;<sub>i</sub><sup>k<sub>i</sub></sup>/k<sub>i</sub>! &nbsp; &#8718;</span><span class="why">the limit factorises &rArr; the N<sub>i</sub> are independent Poisson(&lambda;<sub>i</sub>)</span>
+  </div>
+  <h3>2.1 The binomial special case (k = 2)</h3>
+  <div class="deriv">
+    <span class="eq">C(n,k)(&lambda;/n)<sup>k</sup>(1&minus;&lambda;/n)<sup>n&minus;k</sup> &rarr; e<sup>&minus;&lambda;</sup>&lambda;<sup>k</sup>/k!</span><span class="why">the same three limits; equivalently the Poisson approximation of the binomial with np = &lambda;</span>
+  </div>
+  <h3>2.2 Rate of convergence</h3>
+  <div class="deriv">
+    <span class="eq">&#8214;P<sub>n</sub> &minus; P<sub>&infin;</sub>&#8214;<sub>TV</sub> = O(1/n)</span><span class="why">the dominant error comes from (1&minus;&lambda;/n)<sup>n</sup> = e<sup>&minus;&lambda;</sup>(1 + &lambda;&sup2;/(2n) + O(1/n&sup2;)); the log&ndash;log plot confirms slope &minus;1</span>
+  </div>
+</section>
+
+<section class="card" id="code">
+  <h2><span class="num">3</span><span>The same computation in code</span></h2>
+  <p>Pure Python, no libraries; the browser version is in <code>js/ex2.js</code>.</p>
+  <pre class="code" id="pyCode2"><button class="copy ghost" onclick="copyCode('pyCode2', this)">Copy</button>import math
+
+def binom_pmf(n, k, p):
+    if k < 0 or k > n: return 0.0
+    return math.comb(n, k) * p**k * (1 - p)**(n - k)
+
+def poisson_pmf(k, lam):
+    return math.exp(-lam) * lam**k / math.factorial(k)
+
+if __name__ == "__main__":
+    lam, k = 1.5, 1
+    for n in [10, 100, 1000, 10000, 100000]:
+        pn = binom_pmf(n, k, lam / n)
+        print(f"n={n:6d}  Bin(n, λ/n) at k={k}: {pn:.6f}   Poisson(λ): {poisson_pmf(k, lam):.6f}")</pre>
+</section>
+</div>
+<script src="js/charts.js"></script>
+<script src="js/prob.js"></script>
+<script src="js/ex2.js"></script>
+<script>
+function copyCode(id,btn){const el=document.getElementById(id);const txt=el.innerText.replace(/^Copy\n/,'');navigator.clipboard.writeText(txt).then(()=>{btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1200);});}
+(function(){const a=document.querySelector("a.dl");if(!a)return;a.addEventListener("click",async ev=>{if(!/^https?:$/.test(location.protocol))return;ev.preventDefault();try{const r=await fetch(a.href,{method:"HEAD"});if(!r.ok)throw 0;const t=document.createElement("a");t.href=a.href;t.download="Homework10.zip";document.body.appendChild(t);t.click();t.remove();}catch(e){alert("Homework10.zip was not found next to the pages. Upload the zip to the same folder of the repository to enable this button.");}});})();
+</script>
+</body>
+</html>

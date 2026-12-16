@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GBM, mean reversion, Poisson limit &amp; Markov–Chebyshev - Giuseppe Signorelli (2327983)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sheet" style="min-height:70vh">
+<header>
+  <h1>Homework 10 &ndash; Stochastic processes, Poisson limit and concentration inequalities</h1>
+  <p class="student">Giuseppe Signorelli &middot; Matricola 2327983</p>
+  <p class="sub">Three exercises with theory, proofs and interactive simulations: Geometric Brownian Motion vs Ornstein&ndash;Uhlenbeck; the Poisson limit of the Multinomial; Markov&rsquo;s and Chebyshev&rsquo;s inequalities. Choose one.</p>
+  <a class="dl" href="Homework10.zip" download>&#11015; Download all files (.zip)</a>
+</header>
+<div class="hub">
+  <a class="bigbtn" href="ex1.html"><span class="tag2">Exercise 1</span><h2>GBM vs Ornstein&ndash;Uhlenbeck</h2><p>Simulation of Geometric Brownian Motion and of a mean-reverting (Ornstein&ndash;Uhlenbeck) process: trajectories, empirical vs theoretical moments and distributions, with full derivations.</p><span class="go">Open &rarr;</span></a>
+  <a class="bigbtn" href="ex2.html"><span class="tag2">Exercise 2</span><h2>Poisson as limit of Multinomial</h2><p>The Poisson(&lambda;) distribution as the n &rarr; &infin; limit of Multinomial(n; p<sub>1</sub>,&hellip;,p<sub>k</sub>) with np<sub>i</sub> &rarr; &lambda;<sub>i</sub>: proof, numerical convergence and error analysis.</p><span class="go">Open &rarr;</span></a>
+  <a class="bigbtn" href="ex3.html"><span class="tag2">Exercise 3</span><h2>Markov &amp; Chebyshev</h2><p>Proofs of Markov&rsquo;s and Chebyshev&rsquo;s inequalities, discrete and continuous (with the indicator / integral argument), tightness examples and the weak law as a corollary.</p><span class="go">Open &rarr;</span></a>
+</div>
+</div>
+<script>
+(function(){const a=document.querySelector("a.dl");if(!a)return;a.addEventListener("click",async ev=>{if(!/^https?:$/.test(location.protocol))return;ev.preventDefault();try{const r=await fetch(a.href,{method:"HEAD"});if(!r.ok)throw 0;const t=document.createElement("a");t.href=a.href;t.download="Homework10.zip";document.body.appendChild(t);t.click();t.remove();}catch(e){alert("Homework10.zip was not found next to the pages. Upload the zip to the same folder of the repository to enable this button.");}});})();
+</script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markov &amp; Chebyshev inequalities - Giuseppe Signorelli (2327983)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sheet">
+<header>
+  <div class="navtop"><a href="index.html">&larr; Menu</a><a href="ex2.html">&larr; Poisson limit</a></div>
+  <h1>Markov&rsquo;s and Chebyshev&rsquo;s inequalities</h1>
+  <p class="student">Giuseppe Signorelli &middot; Matricola 2327983</p>
+  <p class="sub">Proofs of Markov&rsquo;s inequality P(X &ge; a) &le; E[X]/a and Chebyshev&rsquo;s P(|X&minus;&mu;| &ge; &epsilon;) &le; Var(X)/&epsilon;&sup2;, discrete and continuous, with tightness examples and the weak law of large numbers as a corollary.</p>
+  <nav class="toc"><a href="#sim">1 Numerical check</a><a href="#proofs">2 Proofs</a><a href="#code">3 Code</a></nav>
+  <a class="dl" href="Homework10.zip" download>&#11015; Download all files (.zip)</a>
+</header>
+
+<section class="card" id="sim">
+  <h2><span class="num">1</span><span>Numerical check of the bounds</span></h2>
+  <p>We draw a sample from a chosen distribution, compute the empirical tail P(X &ge; a) (Markov) and P(|X&minus;&mu;| &ge; &epsilon;) (Chebyshev), and compare with the theoretical bounds E[X]/a and Var(X)/&epsilon;&sup2;. The bound must always dominate the tail; equality is attained only by the extremal two-point distribution.</p>
+  <div class="params">
+    <div><label for="dist">Distribution</label><select id="dist" onchange="updateIneq()">
+      <option value="exp">Exponential(1)</option>
+      <option value="pois">Poisson(3)</option>
+      <option value="norm">Normal(0,1)</option>
+      <option value="unif">Uniform(0,1)</option>
+      <option value="two">Two-point (tight case)</option>
+    </select></div>
+    <div><label for="aMar">Markov threshold a</label><input type="number" id="aMar" value="3" step="0.1" onchange="updateIneq()"></div>
+    <div><label for="eps">Chebyshev &epsilon;</label><input type="number" id="eps" value="2" step="0.1" onchange="updateIneq()"></div>
+    <div><label for="nSamp">Sample size</label><input type="number" id="nSamp" value="20000" min="100" max="2000000" step="100" onchange="updateIneq()"></div>
+    <div><label for="seed3">Seed</label><input type="number" id="seed3" value="2327983" onchange="updateIneq()"></div>
+    <div><button onclick="seed3++;updateIneq()">New sample</button></div>
+  </div>
+  <div class="kpis" id="ineqKpis"></div>
+  <div class="figs2">
+    <figure><svg id="svgMarkov"></svg><figcaption>Markov: empirical tail P(X &ge; a) vs the bound E[X]/a, as a function of a.</figcaption></figure>
+    <figure><svg id="svgCheb"></svg><figcaption>Chebyshev: empirical tail P(|X&minus;&mu;| &ge; &epsilon;) vs the bound Var(X)/&epsilon;&sup2;, as a function of &epsilon;.</figcaption></figure>
+  </div>
+  <div class="tblwrap"><table class="res" id="ineqTab"></table></div>
+  <p class="note" id="ineqNote"></p>
+</section>
+
+<section class="card" id="proofs">
+  <h2><span class="num">2</span><span>Proofs</span></h2>
+
+  <h3>2.1 Markov&rsquo;s inequality (discrete)</h3>
+  <div class="result"><span class="eq">P(X &ge; a) &le; E[X]/a &nbsp; for a &gt; 0 and X &ge; 0</span></div>
+  <div class="deriv">
+    <span class="eq">a&middot;1<sub>{X&ge;a}</sub> &le; X</span><span class="why">pointwise: if X &ge; a the LHS is a &le; X; if X &lt; a the LHS is 0 &le; X</span>
+    <span class="eq">a&middot;P(X &ge; a) = E[a&middot;1<sub>{X&ge;a}</sub>] &le; E[X]</span><span class="why">take expectations and use monotonicity of E</span>
+    <span class="eq">&rArr; P(X &ge; a) &le; E[X]/a &nbsp; &#8718;</span><span class="why">divide by a &gt; 0</span>
+  </div>
+
+  <h3>2.2 Markov&rsquo;s inequality (continuous)</h3>
+  <div class="deriv">
+    <span class="eq">E[X] = &int;<sub>0</sub><sup>&infin;</sup> x f(x)dx &ge; &int;<sub>a</sub><sup>&infin;</sup> x f(x)dx &ge; a&int;<sub>a</sub><sup>&infin;</sup> f(x)dx = a&middot;P(X &ge; a)</span><span class="why">X &ge; 0 so the integrand is non-negative; on [a,&infin;) we have x &ge; a</span>
+    <span class="eq">&rArr; P(X &ge; a) &le; E[X]/a &nbsp; &#8718;</span><span class="why">same conclusion; the indicator argument is the measure-theoretic version of this truncation</span>
+  </div>
+
+  <h3>2.3 Chebyshev&rsquo;s inequality</h3>
+  <div class="result"><span class="eq">P(|X &minus; &mu;| &ge; &epsilon;) &le; Var(X)/&epsilon;&sup2;, &nbsp; &mu; = E[X]</span></div>
+  <div class="deriv">
+    <span class="eq">Y = (X &minus; &mu;)&sup2; &ge; 0, &nbsp; E[Y] = Var(X)</span><span class="why">apply Markov to the non-negative variable Y with threshold a = &epsilon;&sup2;</span>
+    <span class="eq">P(Y &ge; &epsilon;&sup2;) &le; E[Y]/&epsilon;&sup2; = Var(X)/&epsilon;&sup2;</span><span class="why">and {Y &ge; &epsilon;&sup2;} = {|X&minus;&mu;| &ge; &epsilon;}</span>
+    <span class="eq">&rArr; P(|X&minus;&mu;| &ge; &epsilon;) &le; Var(X)/&epsilon;&sup2; &nbsp; &#8718;</span><span class="why">continuous case follows identically from the integral form of Markov</span>
+  </div>
+
+  <h3>2.4 Tightness and the weak law</h3>
+  <div class="deriv">
+    <span class="eq">two-point X &isin; {0, a} with P(X=a) = p: P(X &ge; a) = p = E[X]/a</span><span class="why">Markov is an equality &rArr; the constant 1 is sharp</span>
+    <span class="eq">X&#772;<sub>n</sub> = (1/n)&sum;X<sub>i</sub>, i.i.d., E[X<sub>i</sub>]=&mu;, Var=&sigma;&sup2;: P(|X&#772;<sub>n</sub>&minus;&mu;| &ge; &epsilon;) &le; &sigma;&sup2;/(n&epsilon;&sup2;) &rarr; 0</span><span class="why">Chebyshev with Var(X&#772;<sub>n</sub>) = &sigma;&sup2;/n &rArr; weak law of large numbers</span>
+  </div>
+</section>
+
+<section class="card" id="code">
+  <h2><span class="num">3</span><span>The same computation in code</span></h2>
+  <p>Pure Python, no libraries; the browser version is in <code>js/ex3.js</code>.</p>
+  <pre class="code" id="pyCode3"><button class="copy ghost" onclick="copyCode('pyCode3', this)">Copy</button>import random, math
+
+def sample(dist, n, rng):
+    if dist == "exp":  return [rng.expovariate(1.0) for _ in range(n)]
+    if dist == "pois":
+        out = []
+        for _ in range(n):
+            L, k, p = math.exp(-3.0), 0, 1.0
+            while True:
+                k += 1; p *= rng.random()
+                if p <= L: break
+            out.append(k - 1)
+        return out
+    if dist == "norm": return [rng.gauss(0, 1) for _ in range(n)]
+    if dist == "unif": return [rng.random() for _ in range(n)]
+    # tight two-point: X = 0 w.p. 1-p, X = a w.p. p
+    p, a = 0.3, 3.0
+    return [a if rng.random() < p else 0.0 for _ in range(n)]
+
+if __name__ == "__main__":
+    rng = random.Random(2327983)
+    xs = sample("exp", 20000, rng)
+    mu = sum(xs)/len(xs)
+    var = sum((x-mu)**2 for x in xs)/len(xs)
+    a, eps = 3.0, 2.0
+    print(f"Markov:    empirical P(X>=a) = {sum(x>=a for x in xs)/len(xs):.4f}  bound = {mu/a:.4f}")
+    print(f"Chebyshev: empirical P(|X-mu|>=eps) = {sum(abs(x-mu)>=eps for x in xs)/len(xs):.4f}  bound = {var/eps**2:.4f}")</pre>
+</section>
+</div>
+<script src="js/charts.js"></script>
+<script src="js/prob.js"></script>
+<script src="js/ex3.js"></script>
+<script>
+function copyCode(id,btn){const el=document.getElementById(id);const txt=el.innerText.replace(/^Copy\n/,'');navigator.clipboard.writeText(txt).then(()=>{btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1200);});}
+(function(){const a=document.querySelector("a.dl");if(!a)return;a.addEventListener("click",async ev=>{if(!/^https?:$/.test(location.protocol))return;ev.preventDefault();try{const r=await fetch(a.href,{method:"HEAD"});if(!r.ok)throw 0;const t=document.createElement("a");t.href=a.href;t.download="Homework10.zip";document.body.appendChild(t);t.click();t.remove();}catch(e){alert("Homework10.zip was not found next to the pages. Upload the zip to the same folder of the repository to enable this button.");}});})();
+</script>
+</body>
+</html>
